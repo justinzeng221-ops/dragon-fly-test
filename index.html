@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dragon Fly 龙飞雅思单词一词多义配对测试，适合在电脑和手机浏览器中练习雅思词汇。" />
+  <meta name="theme-color" content="#9b1c1c" />
+  <meta property="og:title" content="Dragon Fly 龙飞雅思单词一词多义测试" />
+  <meta property="og:description" content="打开网页即可练习雅思单词一词多义配对。" />
+  <title>Dragon Fly 龙飞雅思单词一词多义测试</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", "Noto Serif SC", "Songti SC", serif;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(155, 28, 28, .10), transparent 28rem),
+        linear-gradient(135deg, #f8fafc 0%, #fffaf2 48%, #eef5f9 100%);
+      color: #1f2428;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "🐲";
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: min(78vw, 78vh);
+      opacity: 0.10;
+      z-index: -1;
+      pointer-events: none;
+      transform: rotate(-10deg);
+      line-height: 1;
+    }
+    .app { width: min(1560px, calc(100vw - 24px)); margin: 0 auto; padding: 16px 0 28px; }
+    .hero {
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(0,0,0,.08);
+      border-radius: 8px;
+      box-shadow: 0 14px 38px rgba(0,0,0,.07);
+      padding: 18px 22px;
+      backdrop-filter: blur(8px);
+    }
+    h1 { margin: 0 0 6px; font-size: clamp(24px, 3vw, 40px); letter-spacing: 0; }
+    .subtitle { margin: 0; font-size: 15px; color: #4b5563; line-height: 1.35; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+    button {
+      font: inherit;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      background: #222;
+      color: #fff;
+      font-size: 15px;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+      box-shadow: 0 8px 18px rgba(0,0,0,.12);
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(0,0,0,.16); }
+    button.secondary { background: #fff; color: #222; border: 1px solid #d9d9d9; }
+    button.active { background: #9b1c1c; }
+    .test-info {
+      margin: 10px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 15px;
+    }
+    .score-box {
+      background: rgba(255,255,255,.9);
+      border: 1px solid rgba(0,0,0,.08);
+      padding: 7px 12px;
+      border-radius: 8px;
+      min-height: 34px;
+    }
+    .main { display: grid; grid-template-columns: minmax(720px, 1.35fr) minmax(430px, .85fr); gap: 12px; align-items: start; }
+    .panel {
+      background: rgba(255,255,255,.88);
+      border: 1px solid rgba(0,0,0,.08);
+      border-radius: 8px;
+      padding: 10px;
+      box-shadow: 0 16px 42px rgba(0,0,0,.07);
+      backdrop-filter: blur(6px);
+    }
+    .panel h2 { margin: 0 0 8px; font-size: 20px; }
+    #wordList {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .word-row {
+      display: grid;
+      grid-template-columns: 105px 1fr;
+      gap: 6px;
+      padding: 6px;
+      border: 1px solid #ece7dd;
+      border-radius: 8px;
+      background: rgba(255,255,255,.75);
+      margin-bottom: 0;
+      min-height: 47px;
+    }
+    .word-title { font-size: 17px; font-weight: bold; line-height: 1.12; word-break: break-word; }
+    .count { display:block; font-size: 12px; font-weight: normal; color: #777; margin-top: 2px; }
+    .drop-zone {
+      min-height: 34px;
+      border: 1.5px dashed #d7cab6;
+      border-radius: 8px;
+      padding: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+      background: rgba(255,249,240,.65);
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .drop-zone.drag-over { border-color: #9b1c1c; background: rgba(155,28,28,.06); }
+    .drop-zone.full { border-style: solid; }
+    .placeholder { color: #aaa; font-size: 12px; }
+    .meaning-pool {
+      min-height: 0;
+      max-height: none;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 5px;
+      padding: 7px;
+      border-radius: 8px;
+      background: rgba(250,246,238,.78);
+      border: 1px solid #ebe2d4;
+    }
+    .chip {
+      background: #fff;
+      border: 1px solid #d8d0c4;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 15px;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 5px 12px rgba(0,0,0,.07);
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    .chip:active { cursor: grabbing; transform: scale(.98); }
+    .chip.selected { outline: 3px solid rgba(155,28,28,.22); border-color: #9b1c1c; }
+    .chip.correct { background: #eaf7ea; border-color: #72b372; }
+    .chip.wrong { background: #fdecec; border-color: #d77; }
+    .feedback { margin-top: 4px; font-size: 12px; line-height: 1.3; color: #555; grid-column: 1 / -1; }
+    .correct-answer { color: #186018; }
+    .wrong-answer { color: #9b1c1c; }
+    .controls { display:flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .empty-note { color: #777; font-size: 13px; line-height: 1.3; margin: 0 0 8px; }
+    #celebration {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      pointer-events: none;
+    }
+    #celebration.show { display: flex; }
+    .celebration-card {
+      background: rgba(255,255,255,.95);
+      border-radius: 8px;
+      padding: 34px 56px;
+      box-shadow: 0 30px 90px rgba(0,0,0,.22);
+      text-align: center;
+      animation: popIn .7s cubic-bezier(.2,1.6,.4,1);
+      border: 1px solid rgba(0,0,0,.08);
+    }
+    .celebration-card .big { font-size: clamp(46px, 8vw, 92px); font-weight: bold; }
+    .celebration-card .small { font-size: 23px; color: #555; margin-top: 8px; }
+    @keyframes popIn {
+      0% { transform: scale(.2) rotate(-8deg); opacity: 0; }
+      70% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); }
+    }
+    #fireworksCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; display:none; }
+    @media (min-width: 961px) {
+      .main { min-height: calc(100vh - 185px); }
+      .panel { max-height: calc(100vh - 185px); overflow: visible; }
+      .meaning-pool { max-height: calc(100vh - 260px); overflow-y: auto; }
+    }
+    @media (max-width: 1180px) and (min-width: 961px) {
+      .main { grid-template-columns: 1.15fr .85fr; }
+      .word-row { grid-template-columns: 88px 1fr; }
+      .chip { font-size: 12px; padding: 4px 7px; }
+    }
+    @media (max-width: 960px) {
+      .main { grid-template-columns: 1fr; }
+      #wordList { grid-template-columns: 1fr; }
+      .word-row { grid-template-columns: 1fr; }
+      .meaning-pool { max-height: 38vh; overflow-y: auto; }
+      .controls button { flex: 1 1 140px; }
+    }
+    @media (max-width: 520px) {
+      .app { width: min(100vw - 16px, 1560px); padding-top: 8px; }
+      .hero { padding: 14px; }
+      .toolbar button { flex: 1 1 88px; padding: 10px 8px; }
+      .test-info { gap: 8px; }
+      .score-box { width: 100%; }
+      .panel { padding: 8px; }
+      .chip { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworksCanvas"></canvas>
+  <div id="celebration"><div class="celebration-card"><div class="big" id="celebrationText"></div><div class="small" id="celebrationSub"></div></div></div>
+  <div class="app">
+    <section class="hero">
+      <h1>Dragon Fly 龙飞雅思单词一词多义测试</h1>
+      <p class="subtitle">雅思词汇一词多义配对练习。电脑端可拖拽，手机端可点选中文意思后再点目标空格。</p>
+      <div class="toolbar" id="testButtons"></div>
+    </section>
+    <div class="test-info">
+      <div id="currentInfo" class="score-box">请选择一个测试开始。</div>
+      <div id="scoreBox" class="score-box"></div>
+    </div>
+    <main class="main" id="mainArea" style="display:none;">
+      <section class="panel">
+        <h2>Words</h2>
+        <div id="wordList"></div>
+        <div class="controls">
+          <button id="submitBtn">提交答案</button>
+          <button id="resetBtn" class="secondary">重置本组</button>
+          <button id="backBtn" class="secondary">返回测试列表</button>
+        </div>
+      </section>
+      <aside class="panel">
+        <h2>Meanings</h2>
+        <p class="empty-note">点选或拖拽中文释义进行匹配。</p>
+        <div id="meaningPool" class="meaning-pool"></div>
+      </aside>
+    </main>
+  </div>
+<script>
+const WORDS = [{"id": 1, "word": "plant", "meanings": ["n植物", "v种植", "n发电站", "n工厂"]}, {"id": 2, "word": "appeal", "meanings": ["呼吁", "上诉", "n 吸引力", "v 吸引"]}, {"id": 3, "word": "charge", "meanings": ["收费", "充电", "控告"]}, {"id": 4, "word": "raise", "meanings": ["提升", "筹钱", "喂养"]}, {"id": 5, "word": "panel", "meanings": ["(太阳能)面板", "讨论小组"]}, {"id": 6, "word": "tablet", "meanings": ["药片", "板子", "平板电脑"]}, {"id": 7, "word": "application", "meanings": ["申请", "应用"]}, {"id": 8, "word": "rather", "meanings": ["而不是", "相当/非常得"]}, {"id": 9, "word": "chance", "meanings": ["机会", "偶然/运气", "冒险/风险"]}, {"id": 10, "word": "object", "meanings": ["物品", "反对"]}, {"id": 11, "word": "mass", "meanings": ["质量", "大量/大群", "大众"]}, {"id": 12, "word": "nature", "meanings": ["自然", "性质"]}, {"id": 13, "word": "account", "meanings": ["账户", "描述"]}, {"id": 14, "word": "even", "meanings": ["甚至", "平均/均衡的", "平的"]}, {"id": 15, "word": "subject", "meanings": ["学科", "主题", "实验对象", "臣民"]}, {"id": 16, "word": "address", "meanings": ["地址", "称呼", "处理"]}, {"id": 17, "word": "interpret", "meanings": ["口译", "解释"]}, {"id": 18, "word": "argue", "meanings": ["争论", "主张"]}, {"id": 19, "word": "implication", "meanings": ["暗示", "影响"]}, {"id": 20, "word": "original", "meanings": ["最初的", "原创的"]}, {"id": 21, "word": "discipline", "meanings": ["纪律", "学科"]}, {"id": 22, "word": "matter", "meanings": ["事情", "物质", "v 重要"]}, {"id": 23, "word": "stick", "meanings": ["棍子", "坚持"]}, {"id": 24, "word": "derive", "meanings": ["起源", "获得"]}, {"id": 25, "word": "respect", "meanings": ["尊敬", "方面"]}, {"id": 26, "word": "master", "meanings": ["大师", "硕士", "v  掌握"]}, {"id": 27, "word": "property", "meanings": ["财产", "特性"]}, {"id": 28, "word": "class", "meanings": ["课堂", "等级/阶级"]}, {"id": 29, "word": "item", "meanings": ["物品", "项目"]}, {"id": 30, "word": "term", "meanings": ["学期", "条款", "术语"]}, {"id": 31, "word": "objective", "meanings": ["客观的", "目标"]}, {"id": 32, "word": "a great deal", "meanings": ["很好的交易", "大量 a great deal of"]}, {"id": 33, "word": "stage", "meanings": ["舞台", "阶段"]}, {"id": 34, "word": "state", "meanings": ["状态", "声明 v", "国家/州", "政府"]}, {"id": 35, "word": "withdraw", "meanings": ["取钱", "撤回", "退赛"]}, {"id": 36, "word": "deposit", "meanings": ["存款", "押金/定金", "沉淀物"]}, {"id": 37, "word": "lot", "meanings": ["很多", "地块"]}, {"id": 38, "word": "plot", "meanings": ["情节", "一块土地", "v 密谋"]}, {"id": 39, "word": "park", "meanings": ["公园", "停车"]}, {"id": 40, "word": "share", "meanings": ["分享", "份额", "股票"]}, {"id": 41, "word": "refer to", "meanings": ["提及", "参考", "称呼"]}, {"id": 42, "word": "produce", "meanings": ["生产", "农产品"]}, {"id": 43, "word": "race", "meanings": ["赛跑", "竞争", "种族"]}, {"id": 44, "word": "rate", "meanings": ["速度", "比率", "工资", "价格", "v 评价"]}, {"id": 45, "word": "strain", "meanings": ["拉力", "压力", "种类"]}, {"id": 46, "word": "palm", "meanings": ["手掌", "棕榈"]}, {"id": 47, "word": "figure", "meanings": ["图案", "v 弄清楚", "数字", "人物", "身型"]}, {"id": 48, "word": "involve", "meanings": ["包含", "使参与"]}, {"id": 50, "word": "campaign", "meanings": ["战役", "活动/运动"]}, {"id": 51, "word": "assume", "meanings": ["假设", "承担(责任)"]}, {"id": 52, "word": "assumption", "meanings": ["假设", "想法"]}, {"id": 53, "word": "observe", "meanings": ["观察", "遵守"]}, {"id": 54, "word": "counter", "meanings": ["柜台", "逆向的", "v 反驳"]}, {"id": 55, "word": "company", "meanings": ["公司", "陪伴"]}, {"id": 56, "word": "adopt", "meanings": ["收养", "采用"]}, {"id": 57, "word": "adapt", "meanings": ["适应", "修改调整"]}, {"id": 58, "word": "uniform", "meanings": ["制服", "一致的", "不变的"]}, {"id": 59, "word": "attribute", "meanings": ["归因于", "特性"]}, {"id": 60, "word": "regarding", "meanings": ["考虑", "n 方面"]}, {"id": 61, "word": "lie", "meanings": ["撒谎", "位于"]}, {"id": 62, "word": "cast", "meanings": ["投掷", "v 铸造", "石膏"]}, {"id": 63, "word": "spell", "meanings": ["拼写", "咒语", "魅力"]}, {"id": 64, "word": "leave", "meanings": ["离开", "叶子"]}, {"id": 65, "word": "conceive", "meanings": ["孕育", "想出"]}, {"id": 66, "word": "fertility", "meanings": ["肥沃", "生育能力"]}, {"id": 67, "word": "net", "meanings": ["网", "净/纯  net income  净收入"]}, {"id": 68, "word": "move", "meanings": ["移动", "搬家", "感动"]}, {"id": 69, "word": "elaborate", "meanings": ["解释", "详细的"]}, {"id": 70, "word": "treat", "meanings": ["对待", "处理", "治疗", "请客"]}, {"id": 71, "word": "game", "meanings": ["游戏", "猎物"]}, {"id": 72, "word": "hide", "meanings": ["躲避", "n 皮毛"]}, {"id": 73, "word": "fashion", "meanings": ["时尚", "v 制造"]}, {"id": 74, "word": "plane", "meanings": ["飞机", "平面"]}, {"id": 75, "word": "essential", "meanings": ["重要的", "本质的", "n 必需品"]}, {"id": 76, "word": "odd", "meanings": ["奇怪的", "奇数的"]}, {"id": 77, "word": "fine", "meanings": ["好的", "精细的", "v&n 罚款"]}, {"id": 78, "word": "track", "meanings": ["路径", "追踪"]}, {"id": 79, "word": "monitor", "meanings": ["显示器", "班长", "监测"]}, {"id": 80, "word": "enter", "meanings": ["进入", "输入"]}, {"id": 81, "word": "disorder", "meanings": ["混乱", "病症"]}, {"id": 82, "word": "given", "meanings": ["特定的", "鉴于/由于"]}, {"id": 83, "word": "find", "meanings": ["发现", "find sth adj 认为sth 如何"]}, {"id": 84, "word": "course", "meanings": ["课程", "进程", "路线"]}, {"id": 85, "word": "practice", "meanings": ["练习", "实践", "做法"]}, {"id": 86, "word": "score", "meanings": ["分数", "乐谱", "取得 v", "二十"]}, {"id": 87, "word": "present", "meanings": ["n 礼物", "v 呈现", "在场的", "现在的"]}, {"id": 88, "word": "credit", "meanings": ["信用", "学分", "肯定", "v  归因"]}, {"id": 89, "word": "date", "meanings": ["日期", "约会", "v 确定时间"]}, {"id": 90, "word": "condition", "meanings": ["情况", "条件", "疾病"]}, {"id": 91, "word": "feature", "meanings": ["特点", "v 以...为特色"]}, {"id": 92, "word": "breed", "meanings": ["种类", "培养/孕育", "繁殖"]}, {"id": 93, "word": "passage", "meanings": ["文章", "通过"]}, {"id": 94, "word": "change", "meanings": ["改变", "零钱"]}, {"id": 95, "word": "sense", "meanings": ["感觉", "感官", "意义"]}, {"id": 96, "word": "discriminate", "meanings": ["歧视", "区分"]}, {"id": 97, "word": "commit", "meanings": ["承诺", "犯罪/犯错"]}, {"id": 98, "word": "letter", "meanings": ["信件", "字母"]}, {"id": 99, "word": "serve", "meanings": ["服务", "n 发球"]}, {"id": 100, "word": "vessel", "meanings": ["船", "容器", "血管"]}, {"id": 101, "word": "grant", "meanings": ["批准", "n 资金/拨款"]}, {"id": 102, "word": "spring", "meanings": ["春天", "温泉", "弹簧", "v 弹出"]}, {"id": 103, "word": "regulate", "meanings": ["控制/管理", "调整"]}, {"id": 104, "word": "body", "meanings": ["身体", "机构", "天体水体物体"]}, {"id": 105, "word": "fairly", "meanings": ["公平地", "相当地"]}, {"id": 106, "word": "last", "meanings": ["最后的", "上一个", "v 持续"]}, {"id": 107, "word": "landscape", "meanings": ["地貌", "风景", "风景画"]}, {"id": 108, "word": "direct", "meanings": ["直接的", "指挥/控制"]}, {"id": 109, "word": "champion", "meanings": ["冠军", "支持/提倡"]}, {"id": 110, "word": "school", "meanings": ["学校", "流派"]}, {"id": 111, "word": "track", "meanings": ["v 追踪", "小路/轨道"]}, {"id": 112, "word": "fit", "meanings": ["合适", "adj. 健康的", "v 安装/配备"]}, {"id": 113, "word": "modest", "meanings": ["谦虚的", "小的/有限的"]}, {"id": 114, "word": "wonder", "meanings": ["惊奇", "v 好奇"]}, {"id": 115, "word": "lead", "meanings": ["领先", "通向", "n 铅"]}, {"id": 116, "word": "light", "meanings": ["光", "灯", "v 点燃", "adj 轻的"]}, {"id": 117, "word": "communicate", "meanings": ["交流", "传递"]}, {"id": 118, "word": "appear", "meanings": ["出现", "看起来 appear to = seem to"]}, {"id": 119, "word": "log", "meanings": ["原木", "v 伐木", "记录/日志"]}, {"id": 120, "word": "illustration", "meanings": ["解释", "插图"]}, {"id": 121, "word": "plain", "meanings": ["平原", "平淡的", "清晰明显的"]}, {"id": 122, "word": "reason", "meanings": ["原因", "v 推理", "说理/听劝"]}, {"id": 123, "word": "occupation", "meanings": ["占领", "职业"]}];
+const GROUP_SIZE = 20;
+let currentGroup = null;
+let selectedChip = null;
+let submitted = false;
+
+const testButtons = document.getElementById('testButtons');
+const currentInfo = document.getElementById('currentInfo');
+const scoreBox = document.getElementById('scoreBox');
+const mainArea = document.getElementById('mainArea');
+const wordList = document.getElementById('wordList');
+const meaningPool = document.getElementById('meaningPool');
+
+function shuffle(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildButtons() {
+  const maxId = Math.max(...WORDS.map(w => w.id));
+  for (let start = 1; start <= maxId; start += GROUP_SIZE) {
+    const end = Math.min(start + GROUP_SIZE - 1, maxId);
+    const group = WORDS.filter(w => w.id >= start && w.id <= end);
+    if (!group.length) continue;
+    const btn = document.createElement('button');
+    btn.textContent = `${start}–${end}`;
+    btn.dataset.start = start;
+    btn.dataset.end = end;
+    btn.addEventListener('click', () => loadGroup(start, end));
+    testButtons.appendChild(btn);
+  }
+}
+
+function loadGroup(start, end) {
+  currentGroup = WORDS.filter(w => w.id >= start && w.id <= end);
+  submitted = false;
+  selectedChip = null;
+  document.querySelectorAll('#testButtons button').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.start) === start));
+  renderTest(start, end);
+}
+
+function renderTest(start, end) {
+  wordList.innerHTML = '';
+  meaningPool.innerHTML = '';
+  scoreBox.textContent = '';
+  mainArea.style.display = 'grid';
+
+  const totalMeanings = currentGroup.reduce((sum, w) => sum + w.meanings.length, 0);
+  currentInfo.textContent = `当前测试：${start}–${end}｜本组 ${currentGroup.length} 个单词，共 ${totalMeanings} 个中文意思`;
+
+  currentGroup.forEach(wordObj => {
+    const row = document.createElement('div');
+    row.className = 'word-row';
+    row.dataset.wordId = wordObj.id;
+
+    const title = document.createElement('div');
+    title.className = 'word-title';
+    title.innerHTML = `${escapeHtml(wordObj.word)}<span class="count">需要 ${wordObj.meanings.length} 个意思</span>`;
+
+    const zone = document.createElement('div');
+    zone.className = 'drop-zone';
+    zone.dataset.wordId = wordObj.id;
+    zone.dataset.capacity = wordObj.meanings.length;
+    zone.innerHTML = '<span class="placeholder">拖到这里</span>';
+    setupDropZone(zone);
+
+    row.appendChild(title);
+    row.appendChild(zone);
+    wordList.appendChild(row);
+  });
+
+  const chips = [];
+  currentGroup.forEach(wordObj => {
+    wordObj.meanings.forEach((meaning, index) => {
+      chips.push({ chipId: `${wordObj.id}-${index}`, wordId: wordObj.id, text: meaning });
+    });
+  });
+  shuffle(chips).forEach(chipData => meaningPool.appendChild(createChip(chipData)));
+  setupDropZone(meaningPool, true);
+}
+
+function createChip(data) {
+  const chip = document.createElement('div');
+  chip.className = 'chip';
+  chip.draggable = true;
+  chip.textContent = data.text;
+  chip.dataset.chipId = data.chipId;
+  chip.dataset.wordId = data.wordId;
+  chip.dataset.text = data.text;
+
+  chip.addEventListener('dragstart', e => {
+    if (submitted) return e.preventDefault();
+    e.dataTransfer.setData('text/plain', data.chipId);
+  });
+  chip.addEventListener('click', () => {
+    if (submitted) return;
+    if (selectedChip === chip) {
+      chip.classList.remove('selected');
+      selectedChip = null;
+    } else {
+      document.querySelectorAll('.chip.selected').forEach(c => c.classList.remove('selected'));
+      selectedChip = chip;
+      chip.classList.add('selected');
+    }
+  });
+  return chip;
+}
+
+function setupDropZone(zone, isPool = false) {
+  zone.addEventListener('dragover', e => {
+    e.preventDefault();
+    if (!submitted) zone.classList.add('drag-over');
+  });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    if (submitted) return;
+    const chipId = e.dataTransfer.getData('text/plain');
+    const chip = document.querySelector(`.chip[data-chip-id="${CSS.escape(chipId)}"]`);
+    if (chip) moveChipToZone(chip, zone, isPool);
+  });
+  zone.addEventListener('click', () => {
+    if (submitted || !selectedChip) return;
+    moveChipToZone(selectedChip, zone, isPool);
+    selectedChip.classList.remove('selected');
+    selectedChip = null;
+  });
+}
+
+function moveChipToZone(chip, zone, isPool = false) {
+  if (!isPool) {
+    const capacity = Number(zone.dataset.capacity);
+    const current = zone.querySelectorAll('.chip').length;
+    if (current >= capacity && !zone.contains(chip)) return;
+  }
+  const placeholder = zone.querySelector('.placeholder');
+  if (placeholder) placeholder.remove();
+  zone.appendChild(chip);
+  refreshPlaceholders();
+}
+
+function refreshPlaceholders() {
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    const chipCount = zone.querySelectorAll('.chip').length;
+    const old = zone.querySelector('.placeholder');
+    if (chipCount === 0 && !old) {
+      const p = document.createElement('span');
+      p.className = 'placeholder';
+      p.textContent = '拖到这里';
+      zone.appendChild(p);
+    }
+    zone.classList.toggle('full', Number(zone.dataset.capacity || 9999) === chipCount);
+  });
+}
+
+function submitAnswers() {
+  if (!currentGroup || submitted) return;
+  submitted = true;
+  let correct = 0;
+  let total = 0;
+
+  currentGroup.forEach(wordObj => {
+    total += wordObj.meanings.length;
+    const zone = document.querySelector(`.drop-zone[data-word-id="${wordObj.id}"]`);
+    const chips = [...zone.querySelectorAll('.chip')];
+    const expected = wordObj.meanings.map(normalizeText);
+    const used = Array(expected.length).fill(false);
+    let rowCorrect = 0;
+
+    chips.forEach(chip => {
+      const text = normalizeText(chip.dataset.text);
+      const idx = expected.findIndex((m, i) => !used[i] && m === text);
+      if (idx >= 0) {
+        used[idx] = true;
+        chip.classList.add('correct');
+        rowCorrect++;
+      } else {
+        chip.classList.add('wrong');
+      }
+      chip.draggable = false;
+    });
+    correct += rowCorrect;
+
+    const missing = wordObj.meanings.filter((m, i) => !used[i]);
+    const feedback = document.createElement('div');
+    feedback.className = 'feedback';
+    if (missing.length === 0 && chips.length === wordObj.meanings.length) {
+      feedback.innerHTML = `<span class="correct-answer">🐲 全部正确</span>`;
+    } else {
+      feedback.innerHTML = `正确：<span class="correct-answer">${rowCorrect}/${wordObj.meanings.length}</span><br>正确答案：<span class="correct-answer">${wordObj.meanings.map(escapeHtml).join('；')}</span>`;
+    }
+    zone.parentElement.appendChild(feedback);
+  });
+
+  const percent = total ? Math.round((correct / total) * 100) : 0;
+  scoreBox.textContent = `得分：${correct} / ${total}｜正确率：${percent}%`;
+  if (percent === 100) startFireworks();
+  else if (percent >= 90) showCelebration('Bravo', `正确率 ${percent}%`);
+  else if (percent >= 80) showCelebration('Not Bad', `正确率 ${percent}%`);
+}
+
+function resetCurrentGroup() {
+  if (!currentGroup) return;
+  const ids = currentGroup.map(w => w.id);
+  loadGroup(Math.min(...ids), Math.max(...ids));
+}
+
+function backToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showCelebration(text, sub) {
+  const layer = document.getElementById('celebration');
+  document.getElementById('celebrationText').textContent = text;
+  document.getElementById('celebrationSub').textContent = sub;
+  layer.classList.add('show');
+  setTimeout(() => layer.classList.remove('show'), 2200);
+}
+
+function startFireworks() {
+  showCelebration('Perfect!', '100% 正确，放烟花 5 秒 🎆');
+  const canvas = document.getElementById('fireworksCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.style.display = 'block';
+  let w = canvas.width = window.innerWidth;
+  let h = canvas.height = window.innerHeight;
+  const particles = [];
+  const colors = ['#ff5252','#ffd166','#06d6a0','#118ab2','#8338ec','#ffffff'];
+  function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize);
+  function burst() {
+    const x = Math.random() * w;
+    const y = Math.random() * h * 0.55 + h * 0.08;
+    for (let i = 0; i < 70; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 5 + 1.8;
+      particles.push({ x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed, life: 70, color: colors[Math.floor(Math.random()*colors.length)] });
+    }
+  }
+  let lastBurst = 0;
+  const start = performance.now();
+  function animate(t) {
+    ctx.clearRect(0,0,w,h);
+    if (t - lastBurst > 360) { burst(); lastBurst = t; }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.045; p.life--;
+      ctx.globalAlpha = Math.max(p.life / 70, 0);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+      ctx.fill();
+      if (p.life <= 0) particles.splice(i,1);
+    }
+    ctx.globalAlpha = 1;
+    if (performance.now() - start < 5000) requestAnimationFrame(animate);
+    else {
+      canvas.style.display = 'none';
+      ctx.clearRect(0,0,w,h);
+      window.removeEventListener('resize', resize);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function normalizeText(str) { return String(str).replace(/\s+/g, ' ').trim(); }
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]));
+}
+
+document.getElementById('submitBtn').addEventListener('click', submitAnswers);
+document.getElementById('resetBtn').addEventListener('click', resetCurrentGroup);
+document.getElementById('backBtn').addEventListener('click', backToTop);
+buildButtons();
+</script>
+</body>
+</html>
